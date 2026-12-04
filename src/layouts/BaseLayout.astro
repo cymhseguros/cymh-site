@@ -1,4 +1,6 @@
 ---
+import Comunicado from '../components/Comunicado.astro';
+
 interface Props {
   title: string;
   description: string;
@@ -58,5 +60,6 @@ const { title, description, canonical } = Astro.props;
     <!-- End Google Tag Manager (noscript) -->
 
     <slot />
+    <Comunicado />
   </body>
 </html>
