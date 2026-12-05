@@ -1,6 +1,11 @@
 name: Deploy
 
+# O código do site fica em amdlemos/site, na pasta sites/cymhseguros. Este repositório continua dono do
+# domínio e do GitHub Pages: o workflow de lá avisa por repository_dispatch com o commit, e este o builda
+# e publica. Num push ou num disparo manual, builda a main de lá.
 on:
+  repository_dispatch:
+    types: [deploy]
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,8 +23,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: withastro/action@v6
+      - uses: actions/checkout@v4
+        with:
+          repository: amdlemos/site
+          ref: ${{ github.event.client_payload.ref || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w sites/cymhseguros
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sites/cymhseguros/dist
 
   deploy:
     needs: build
@@ -29,4 +45,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
